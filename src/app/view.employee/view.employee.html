@@ -1,0 +1,76 @@
+<div class="view-employee-container">
+    <div class="profile-card" *ngIf="employee">
+        <div class="card-header">
+            <div class="header-left">
+                <button class="btn-back" routerLink="/employees">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1>Employee Profile</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn-logout" (click)="logout()" title="Secure Logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+            <span class="status-badge">Active</span>
+        </div>
+
+        <div class="profile-content">
+            <!-- Left Side: Profile Photo -->
+            <div class="photo-section">
+                <div class="avatar-container">
+                    <img [src]="getMediaUrl(employee.emp_img)" class="profile-avatar" alt="Employee Photo">
+                </div>
+                <h2 class="emp-name">{{ employee.emp_name }}</h2>
+                <span class="emp-desig-badge">{{ employee.emp_desig }}</span>
+            </div>
+
+            <!-- Right Side: Details -->
+            <div class="details-section">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Employee ID</label>
+                        <p>{{ employee.emp_id }}</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Email Address</label>
+                        <p>{{ employee.emp_email || 'N/A' }}</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Phone Number</label>
+                        <p>{{ employee.emp_phone || 'N/A' }}</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Hire Date</label>
+                        <p>{{ employee.emp_hiredate | date }}</p>
+                    </div>
+                    <div class="info-item full">
+                        <label>Home Address</label>
+                        <p>{{ employee.emp_addr || 'N/A' }}</p>
+                    </div>
+                </div>
+
+                <!-- Certificate Section -->
+                <div class="certificate-section" *ngIf="employee.emp_cert">
+                    <h3>Academic / Professional Certificate</h3>
+                    <div class="cert-preview">
+                        <img [src]="getMediaUrl(employee.emp_cert)" alt="Certificate">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="status-card" *ngIf="loading">
+        <div class="loader"></div>
+        <p>Fetching employee profile...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="status-card error" *ngIf="error">
+        <i class="fas fa-exclamation-circle"></i>
+        <p>{{ error }}</p>
+        <button class="btn-retry" routerLink="/employees">Back to List</button>
+    </div>
+</div>

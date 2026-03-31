@@ -1,0 +1,96 @@
+<div class="employee-list-container">
+    <div class="list-card">
+        <div class="list-header">
+            <div class="title-section">
+                <h1>Employee Records</h1>
+                <p>Showing {{ paginatedEmployees.length }} of {{ employees.length }} employees</p>
+            </div>
+            <div class="header-actions">
+                <button *ngIf="isAdmin" class="btn-create" routerLink="/create">
+                    <i class="fas fa-plus"></i> Add Employee
+                </button>
+                <button class="btn-logout" (click)="logout()" title="Secure Logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <div class="list-controls">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" [(ngModel)]="searchText" placeholder="Search by name or designation...">
+            </div>
+            <div class="list-actions">
+                <button class="btn-refresh" (click)="refresh()" [class.spinning]="refreshing" title="Refresh Data">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <button *ngIf="isAdmin" class="btn-add" routerLink="/create">
+                    <i class="fas fa-user-plus"></i> Add Employee
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive" *ngIf="!loading && filteredEmployees.length > 0">
+            <table class="employee-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Photo</th>
+                        <th>Name</th>
+                        <th>Designation</th>
+                        <th>Address</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let emp of paginatedEmployees">
+                        <td>{{ emp.emp_id }}</td>
+                        <td class="photo-cell">
+                            <img [src]="getMediaUrl(emp.emp_img)" class="emp-thumb" alt="User">
+                        </td>
+                        <td class="emp-name">{{ emp.emp_name }}</td>
+                        <td><span class="badge">{{ emp.emp_desig }}</span></td>
+                        <td>{{ emp.emp_addr }}</td>
+                        <td class="actions-cell">
+                            <!-- 👁️ View is visible to everyone -->
+                            <button class="btn-icon view" [routerLink]="['/view', emp.emp_id]" title="View Detail">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            
+                            <!-- ✏️ Edit/Delete only for Admin -->
+                            <button *ngIf="isAdmin" class="btn-icon edit" [routerLink]="['/edit', emp.emp_id]" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button *ngIf="isAdmin" class="btn-icon delete" (click)="onDelete(emp.emp_id)" title="Delete">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="employees.length === 0">
+                        <td colspan="6" class="no-data">No employees found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 🕵️ No Results State -->
+        <div class="no-results" *ngIf="!loading && filteredEmployees.length === 0">
+            <i class="fas fa-search"></i>
+            <h3>No employees found</h3>
+            <p>We couldn't find any results matching "{{ searchText }}"</p>
+            <button class="btn-clear" (click)="searchText = ''">Clear Search</button>
+        </div>
+
+        <div class="pagination" *ngIf="!loading && totalPages > 1">
+            <button [disabled]="currentPage === 1" (click)="setPage(currentPage - 1)" class="btn-page">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            
+            <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+
+            <button [disabled]="currentPage === totalPages" (click)="setPage(currentPage + 1)" class="btn-page">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>

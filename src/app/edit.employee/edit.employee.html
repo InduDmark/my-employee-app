@@ -1,0 +1,111 @@
+<div class="edit-employee-container">
+    <div class="form-card" *ngIf="!loading">
+        <div class="form-header">
+            <div class="header-left">
+                <button class="btn-back" routerLink="/employees">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1>Edit Employee</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn-logout" (click)="logout()" title="Secure Logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+            <p>Update the details for <strong>{{ employee.emp_name }}</strong>.</p>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" #employeeForm="ngForm" class="employee-form">
+            <div class="form-grid">
+                <!-- ID - Read Only -->
+                <div class="form-group">
+                    <label for="emp_id">Employee ID</label>
+                    <input type="number" id="emp_id" name="emp_id" [(ngModel)]="employee.emp_id" readonly class="readonly">
+                </div>
+
+                <!-- Name -->
+                <div class="form-group">
+                    <label for="emp_name">Full Name*</label>
+                    <input type="text" id="emp_name" name="emp_name" [(ngModel)]="employee.emp_name" required placeholder="e.g. John Doe">
+                </div>
+
+                <!-- Designation -->
+                <div class="form-group">
+                    <label for="emp_desig">Designation</label>
+                    <input type="text" id="emp_desig" name="emp_desig" [(ngModel)]="employee.emp_desig" placeholder="e.g. Software Engineer">
+                </div>
+
+                <!-- Address -->
+                <div class="form-group">
+                    <label for="emp_addr">Address</label>
+                    <input type="text" id="emp_addr" name="emp_addr" [(ngModel)]="employee.emp_addr" placeholder="e.g. 123 Main St">
+                </div>
+
+                <!-- Phone -->
+                <div class="form-group">
+                    <label for="emp_phone">Phone Number</label>
+                    <input type="text" id="emp_phone" name="emp_phone" [(ngModel)]="employee.emp_phone" placeholder="e.g. +1 234 567 890">
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="emp_email">Email Address</label>
+                    <input type="email" id="emp_email" name="emp_email" [(ngModel)]="employee.emp_email" placeholder="e.g. john@example.com">
+                </div>
+
+                <!-- Hire Date -->
+                <div class="form-group">
+                    <label for="emp_hiredate">Hire Date</label>
+                    <input type="date" id="emp_hiredate" name="emp_hiredate" [(ngModel)]="employee.emp_hiredate">
+                </div>
+
+                <!-- 📸 Photo Upload -->
+                <div class="form-group">
+                    <label>Employee Photo</label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" (change)="onFileChange($event, 'img')" accept="image/*">
+                        <div class="custom-file-btn">
+                            <i class="fas fa-camera"></i>
+                            <span>{{ selectedImage ? selectedImage.name : 'Change Photo' }}</span>
+                        </div>
+                    </div>
+                    <div class="preview-container" *ngIf="employee.emp_img">
+                        <img [src]="getMediaUrl(employee.emp_img)" class="img-preview" alt="Photo Preview">
+                    </div>
+                </div>
+
+                <!-- 📜 Certificate Upload -->
+                <div class="form-group">
+                    <label>Certificate</label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" (change)="onFileChange($event, 'cert')" accept="image/*,.pdf">
+                        <div class="custom-file-btn">
+                            <i class="fas fa-certificate"></i>
+                            <span>{{ selectedCert ? selectedCert.name : 'Change Certificate' }}</span>
+                        </div>
+                    </div>
+                    <div class="preview-container" *ngIf="employee.emp_cert">
+                        <img [src]="getMediaUrl(employee.emp_cert)" class="img-preview" alt="Cert Preview" 
+                             *ngIf="employee.emp_cert.startsWith('data:image') || !employee.emp_cert.includes('data:')">
+                        <p *ngIf="employee.emp_cert.includes('data:') && !employee.emp_cert.startsWith('data:image')" class="file-name-label">
+                            <i class="fas fa-file-pdf"></i> {{ selectedCert?.name || 'Current Certificate' }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit" [disabled]="!employeeForm.form.valid || saving">
+                    <span *ngIf="!saving">Update Employee</span>
+                    <span *ngIf="saving">Updating...</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Loading State -->
+    <div class="form-card loading-card" *ngIf="loading">
+        <div class="loader"></div>
+        <p>Loading employee data...</p>
+    </div>
+</div>
